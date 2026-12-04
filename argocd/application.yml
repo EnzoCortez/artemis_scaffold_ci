@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: artemis
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/EnzoCortez/artemis-gitops.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: artemis
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+  # El HPA gestiona las replicas: Argo CD no debe devolverlas al valor del manifiesto
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: artemis
+      jsonPointers:
+        - /spec/replicas
